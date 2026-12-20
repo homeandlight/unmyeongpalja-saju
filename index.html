@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>운명팔자 사주 — 내 사주 8글자와 쉬운 5쪽 맛보기 (무료)</title>
+<meta name="description" content="생년월일시만 넣으면 내 사주 8글자와 타고난 성격·재물·직업·2027년 흐름을 쉬운 말로 풀어 드립니다. 100쪽 운명팔자 리포트 맛보기 5쪽 무료. 회원가입 없음, 이름은 받지 않습니다.">
+<meta name="theme-color" content="#16233b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="site-head">
+    <a class="brand" href="./">
+      <span class="seal">命</span>
+      <span><b>운명팔자 사주</b><small>UNMYEONG PALJA · 쉬운 사주풀이</small></span>
+    </a>
+    <nav class="head-links">
+      <a href="privacy.html">개인정보 안내</a>
+      <a href="stats.html">통계</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <span class="eyebrow">운명팔자 사주 · 100쪽 사주풀이 맛보기</span>
+    <h1>생년월일시만 넣으면,<br><span class="gold">내 사주 8글자</span>와<br>쉬운 5쪽 맛보기</h1>
+    <p class="lead">어려운 한자 용어 없이 — 타고난 성격과 강점, 돈이 모이는 구조, 잘 맞는 일, 2027년 월별 흐름을 쉬운 말로 풀어 드립니다. 이름은 받지 않고, 회원가입도 없습니다.</p>
+    <div class="facts">
+      <span><b>24절기</b> 한국표준시 기준</span>
+      <span><b>보정</b> 진태양시(경도 + 균시차)</span>
+      <span><b>검증</b> 공개 만세력 4건 · 3,000건 대조</span>
+      <span><b>계산</b> AI 아닌 규칙 엔진</span>
+    </div>
+  </section>
+
+  <div class="steps">
+    <div class="step"><div class="n">01</div><div class="t">정보 입력</div></div>
+    <div class="step"><div class="n">02</div><div class="t">사주 8글자 계산</div></div>
+    <div class="step"><div class="n">03</div><div class="t">쉬운 5쪽 맛보기</div></div>
+    <div class="step"><div class="n">04</div><div class="t">100쪽 리포트 받기</div></div>
+  </div>
+
+  <!-- ================= 100쪽 목차 미리보기 (01~10) ================= -->
+  <section class="card toc-preview-card" id="tocPreview">
+    <h2>운명팔자 100쪽, 이런 내용이 담깁니다</h2>
+    <p class="sub">01~10 열 개 챕터 · 어려운 용어 없이 쉬운 말로 · <b>08 내 고민 1:1 답변</b>과 <b>09 2027년 월별 운세</b>가 핵심입니다</p>
+    <div class="toc-grid" id="landingToc"></div>
+  </section>
+
+  <!-- ================= 입력 폼 ================= -->
+  <form class="card" id="formCard" novalidate autocomplete="off">
+    <h2>내 사주 정보 입력</h2>
+    <p class="sub">모든 계산은 이 브라우저 안에서만 이루어집니다. 입력값은 서버로 전송·저장되지 않습니다.</p>
+
+    <div class="field">
+      <span class="lbl">생년월일 <span class="req">필수</span></span>
+      <div class="row3" style="margin-bottom:8px;">
+        <div class="seg" role="radiogroup" aria-label="양력 음력 선택">
+          <input type="radio" id="calSolar" name="calendar" value="solar" checked>
+          <label for="calSolar">양력</label>
+          <input type="radio" id="calLunar" name="calendar" value="lunar">
+          <label for="calLunar">음력</label>
+        </div>
+        <input type="date" id="birthDate" name="birthDate" min="1900-01-01" max="2100-12-31" required aria-label="생년월일">
+      </div>
+      <label class="toggle" id="leapWrap" style="display:none;">
+        <input type="checkbox" id="leapMonth" name="leapMonth"> 음력 윤달에 태어났어요
+      </label>
+      <div class="hint">음력을 고르면 <b>음력 날짜</b>를 그대로 넣으세요 (음력 변환은 1900~2050년 지원). 달의 경계는 24절기 한국표준시 절입 시각으로 판정합니다.</div>
+    </div>
+
+    <div class="field">
+      <span class="lbl">출생시간 · 성별</span>
+      <div class="row3">
+        <div>
+          <label class="sublbl" for="birthTime">출생시간 (한국표준시)</label>
+          <input type="time" id="birthTime" name="birthTime" aria-label="출생시간 (한국표준시)">
+        </div>
+        <div>
+          <label class="sublbl" for="gender">성별</label>
+          <select id="gender" name="gender" aria-label="성별">
+            <option value="male">남성</option>
+            <option value="female">여성</option>
+          </select>
+        </div>
+      </div>
+      <label class="toggle"><input type="checkbox" id="timeUnknown" name="timeUnknown"> 출생시간을 몰라요 (태어난 시각 제외, 3기둥으로 계산)</label>
+      <div class="hint">시간을 모르면 8글자 중 태어난 시각 2글자 없이 6글자로 계산합니다.</div>
+    </div>
+
+    <div class="field">
+      <span class="lbl">출생지역 <span class="opt">선택</span></span>
+      <select id="region" name="region" aria-label="출생지역">
+        <option value="서울" selected>서울 (진태양시 보정)</option>
+        <option value="부산">부산</option>
+        <option value="대구">대구</option>
+        <option value="인천">인천</option>
+        <option value="광주">광주</option>
+        <option value="대전">대전</option>
+        <option value="울산">울산</option>
+        <option value="세종">세종</option>
+        <option value="수원">수원 (경기)</option>
+        <option value="춘천">춘천 (강원)</option>
+        <option value="청주">청주 (충북)</option>
+        <option value="천안">천안 (충남)</option>
+        <option value="전주">전주 (전북)</option>
+        <option value="무안">무안 (전남)</option>
+        <option value="안동">안동 (경북)</option>
+        <option value="창원">창원 (경남)</option>
+        <option value="제주">제주</option>
+        <option value="해외/기타">해외 · 기타 (경도 127° 기준)</option>
+        <option value="">보정 안 함 (한국표준시 그대로)</option>
+      </select>
+      <div class="hint">출생지 경도로 <b>진태양시</b>를 보정합니다: 한국표준시 + (경도−135°)×4분 + 균시차. 서울은 약 −32분 + 균시차.</div>
+    </div>
+
+    <div class="field">
+      <span class="lbl">지금 가장 궁금한 고민 <span class="req">하나 선택</span></span>
+      <div class="chips" id="categoryChips" role="radiogroup" aria-label="고민 카테고리">
+        <div class="chip"><input type="radio" id="cat1" name="category" value="재물·사업" checked><label for="cat1">재물·사업</label></div>
+        <div class="chip"><input type="radio" id="cat2" name="category" value="직장·이직"><label for="cat2">직장·이직</label></div>
+        <div class="chip"><input type="radio" id="cat3" name="category" value="연애·결혼"><label for="cat3">연애·결혼</label></div>
+        <div class="chip"><input type="radio" id="cat4" name="category" value="건강·가족"><label for="cat4">건강·가족</label></div>
+        <div class="chip"><input type="radio" id="cat5" name="category" value="2027 신년운세"><label for="cat5">2027 신년운세</label></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="concern">한 줄 고민 <span class="opt">선택 · 60자 이내</span></label>
+      <input type="text" id="concern" name="concern" maxlength="60" placeholder="예: 쿠팡 셀러를 더 키울지, 다른 일을 병행할지 고민입니다">
+      <div class="hint">병명·종교 등 <b>민감정보는 적지 마세요.</b> 고민 문장은 100쪽 리포트의 <b>08 내 고민 1:1 맞춤 답변</b>에서 그대로 인용됩니다.</div>
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="email">이메일 <span class="opt">선택</span></label>
+      <input type="email" id="email" name="email" maxlength="80" placeholder="리포트 받을 이메일 (선택)">
+      <div class="hint">지금은 <b>저장·전송되지 않습니다.</b> 적어 두면 아래 100쪽 리포트 신청 창에 자동으로 채워집니다. 맛보기는 바로 보고 ‘PDF로 저장’할 수 있습니다.</div>
+    </div>
+
+    <div class="field" style="margin-bottom:8px;">
+      <span class="lbl">동의 사항 <span class="req">필수</span></span>
+      <div class="check">
+        <input type="checkbox" id="agree1" required>
+        <label for="agree1"><b>개인정보 수집·이용 및 국외 AI 처리위탁 고지 확인·동의</b> — 입력값은 5쪽 맛보기 계산·표시에만 쓰이며, 무료 맛보기 단계에서는 브라우저에서만 처리됩니다. 유료 100쪽 AI 풀이 단계에서는 입력값이 국외 AI 처리업체로 이전될 수 있고, 그 전에 별도 동의를 받습니다. 원본 입력값은 발송(표시) 후 즉시 파기됩니다. <a href="privacy.html" target="_blank" rel="noopener">전문 보기</a></label>
+      </div>
+      <div class="check">
+        <input type="checkbox" id="agree2" required>
+        <label for="agree2"><b>본인 정보 또는 당사자 동의 확인</b> — 입력하는 생년월일시·성별은 본인 것이거나, 해당 당사자로부터 동의를 받은 정보입니다.</label>
+      </div>
+      <div class="check">
+        <input type="checkbox" id="agree3" required>
+        <label for="agree3"><b>발송 후 원본 입력값 즉시 파기 안내 확인</b> — 입력값은 이 화면의 맛보기 계산·표시 이후 저장되지 않고 즉시 파기되며, 통계는 개인을 알 수 없는 익명 카운트만 남습니다.</label>
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary" id="submitBtn">무료 5쪽 맛보기 보기 · 내 사주 8글자 계산 →</button>
+    <div class="err" id="formErr" role="alert"></div>
+  </form>
+
+  <!-- ================= 결과 ================= -->
+  <section id="result" aria-live="polite">
+    <div class="result-head">
+      <h2>운명팔자 · 내 사주 맛보기 (5쪽)</h2>
+      <span class="meta" id="resultMeta"></span>
+    </div>
+    <div class="birthline" id="birthLine"></div>
+
+    <div id="pages"></div>
+
+    <div class="result-actions no-print">
+      <button type="button" class="btn btn-ghost" id="printBtn">🖨️ 이 5쪽 맛보기 PDF로 저장 / 인쇄</button>
+      <button type="button" class="btn btn-ghost" id="againBtn">↺ 다른 정보로 다시 보기</button>
+    </div>
+  </section>
+
+  <footer class="site-foot">
+    <p>운명팔자 사주 — 이 리포트는 전통 명리학을 바탕으로 한 <b>참고용 자기 성찰 콘텐츠</b>입니다. 의료·법률·투자 등 중요한 결정의 근거를 대신하지 않으며, 미래를 단정하지 않습니다.</p>
+    <p>사주 8글자 계산: 24절기(한국표준시) + 진태양시 + 60갑자 규칙 엔진 · 음력 변환: 한국천문연구원(KARI) 기준 표<br>
+    개인정보 처리 안내는 <a href="privacy.html">여기</a> · <a href="stats.html">운영 통계</a></p>
+    <p class="biz-info">상호: 홈앤라이트 | 대표: 김상민 | 사업자등록번호: 121-35-31011 | 통신판매업신고: 2025-대구중구-0099 | 문의: <a href="mailto:sangmin05170@gmail.com">sangmin05170@gmail.com</a></p>
+  </footer>
+</div>
+
+<!-- 계좌이체 주문 모달 -->
+<div class="modal-bg" id="buyModal" role="dialog" aria-modal="true" aria-labelledby="buyModalTitle">
+  <div class="modal order-modal" role="document">
+    <div class="om-head">
+      <h3 id="buyModalTitle">운명팔자 100쪽 리포트 신청</h3>
+      <button type="button" class="om-close" id="buyModalClose" aria-label="닫기">✕</button>
+    </div>
+
+    <!-- 1단계: 입금 안내 + 주문 정보 입력 -->
+    <div id="orderStep1">
+      <div class="deposit-card">
+        <div class="dc-price">
+          <span class="sale-flag" id="orderSaleName">런칭 기념 특별가</span>
+          <span class="dc-prices">
+            <s class="price-was" id="orderPriceRegular">정가 19,900원</s>
+            <span class="disc-badge" id="orderDiscount">70% 할인</span>
+            <b class="price-now" id="orderPriceSale">5,900원</b>
+          </span>
+        </div>
+        <div class="dc-row"><span class="dc-k">은행</span><span class="dc-v"><b id="orderBankName">카카오뱅크</b></span></div>
+        <div class="dc-row"><span class="dc-k">계좌번호</span><span class="dc-v"><b class="acct" id="orderAccountNumber">3333-33-2349286</b></span></div>
+        <div class="dc-row"><span class="dc-k">예금주</span><span class="dc-v"><b id="orderAccountHolder">홈앤라이트(김상민)</b></span></div>
+        <div class="dc-row"><span class="dc-k">입금액</span><span class="dc-v"><b id="orderAmount">5,900원</b> <small class="dc-sub">정가 <s class="price-was price-was-sm">19,900원</s> · 70% 할인</small></span></div>
+        <button type="button" class="btn btn-copy" id="copyAccountBtn">📋 계좌번호 복사</button>
+        <div class="copy-fb" id="copyFb" role="status" aria-live="polite"></div>
+      </div>
+
+      <ol class="om-steps">
+        <li>위 계좌로 <b>5,900원</b>을 입금해 주세요.</li>
+        <li>아래에 <b>입금자명</b>과 <b>리포트 받을 이메일</b>을 적고 <b class="nw">[입금 완료 · 100쪽 리포트 신청하기]</b>를 눌러 주세요.</li>
+        <li>접수번호와 주문서가 만들어지면 <b>[이메일로 바로 보내기]</b>로 보내 주시면 접수가 끝납니다.</li>
+      </ol>
+
+      <form id="orderForm" novalidate autocomplete="off">
+        <label class="of-lbl" for="orderEmail">리포트 받을 이메일 주소 <span class="req">필수</span></label>
+        <input type="email" id="orderEmail" name="orderEmail" maxlength="80" placeholder="example@kakao.com" inputmode="email" required>
+        <label class="of-lbl" for="orderDepositor">입금자명 <span class="req">필수</span></label>
+        <input type="text" id="orderDepositor" name="orderDepositor" maxlength="30" placeholder="통장에 표시되는 입금자명" required>
+        <label class="of-lbl" for="orderPhone">현금영수증 휴대폰 번호 <span class="opt">선택</span></label>
+        <input type="tel" id="orderPhone" name="orderPhone" maxlength="13" placeholder="010-0000-0000" inputmode="numeric">
+        <div class="hint">현금영수증이 필요할 때만 적어 주세요. 입력한 정보는 이 화면에서 주문서를 만드는 데만 쓰이며, 아래 버튼을 누르기 전에는 어디에도 전송되지 않습니다.</div>
+        <div class="err" id="orderErr" role="alert"></div>
+        <button type="submit" class="btn btn-primary" id="orderSubmitBtn">입금 완료 · 100쪽 리포트 신청하기</button>
+      </form>
+      <p class="modal small">입금액 5,900원을 확인한 뒤 신청해 주세요. 개인정보는 주문 접수 목적에만 사용합니다. <a href="privacy.html" target="_blank" rel="noopener">개인정보 안내</a></p>
+    </div>
+
+    <!-- 2단계: 접수번호 + 주문서 -->
+    <div id="orderStep2" hidden>
+      <div class="done-head">
+        <span class="done-badge">신청 접수 완료</span>
+        <span class="order-no">접수번호 <b id="orderNo">UP-YYYYMMDD-XXXX</b></span>
+      </div>
+      <p class="om-lead">아래 주문서를 <b>[이메일로 바로 보내기]</b>로 보내 주시면 접수가 끝납니다. 메일 앱이 열리면 그대로 전송해 주세요.</p>
+      <pre class="order-summary" id="orderSummary"></pre>
+      <div class="om-actions">
+        <button type="button" class="btn btn-gold" id="copyOrderBtn">📋 주문서 내용 복사</button>
+        <a class="btn btn-primary" id="mailOrderBtn" href="mailto:sangmin05170@gmail.com">✉️ 이메일로 바로 보내기</a>
+      </div>
+      <div class="copy-fb" id="orderCopyFb" role="status" aria-live="polite"></div>
+      <p class="modal small" id="orderDoneNote">입금 확인 후 100쪽 리포트(PDF)를 위 이메일로 보내 드립니다. 접수번호를 문의하실 때 알려 주세요.</p>
+      <button type="button" class="btn btn-ghost" id="orderCloseBtn">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/jieqi_data.js"></script>
+<script src="js/korean_lunar_data.js"></script>
+<script src="js/content_data.js"></script>
+<script src="js/toc_data.js"></script>
+<script src="js/saju_engine.js"></script>
+<script src="js/interpret.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

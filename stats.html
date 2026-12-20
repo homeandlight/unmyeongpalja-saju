@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>운영 통계 — 운명팔자 사주</title>
+<meta name="theme-color" content="#16233b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
+  .stat { background: var(--paper-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .stat .k { font-size: 12px; color: var(--gold); font-weight: 700; letter-spacing: 0.08em; }
+  .stat .v { font-family: var(--serif); font-size: 34px; font-weight: 900; color: var(--ink); line-height: 1.15; }
+  .stat .s { font-size: 11.5px; color: var(--muted-2); }
+  .evt { font-size: 12.5px; border-bottom: 1px solid #e6dcc6; padding: 7px 0; display: flex; justify-content: space-between; gap: 8px; }
+  .evt b { color: var(--ink); }
+  .pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 10px; background: #efe7d5; color: #6b5a36; }
+  .pill.buy { background: #fbf3df; color: #8a5a1d; border: 1px solid #d9b96b; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="site-head">
+    <a class="brand" href="./"><span class="seal">命</span><span><b>운명팔자 사주</b><small>UNMYEONG PALJA · 운영 통계</small></span></a>
+    <nav class="head-links"><a href="./">처음으로</a><a href="privacy.html">개인정보 안내</a></nav>
+  </header>
+
+  <section class="hero" style="padding-bottom:0;">
+    <span class="eyebrow">운명팔자 사주 · 14일 검증 대시보드</span>
+    <h1 style="font-size:clamp(26px,6vw,36px);">무료 5쪽 맛보기 · <span class="gold">100쪽 구매 의사 클릭</span> 통계</h1>
+    <p class="lead">운명팔자 사주 무료 맛보기와 100쪽 리포트 구매 의사 클릭을 익명 카운터(abacus)와 이 브라우저의 로컬 통계로 함께 보여줍니다. 개인정보는 어디에도 저장하지 않습니다.</p>
+  </section>
+
+  <div class="stat-grid">
+    <div class="stat"><div class="k">전체 맛보기 열람</div><div class="v" id="remotePreview">–</div><div class="s">무료 5쪽 맛보기 계산 · 세션당 1회</div></div>
+    <div class="stat"><div class="k">전체 구매 의사 클릭</div><div class="v" id="remoteBuy">–</div><div class="s">“100쪽 전체 리포트 받기 (5,900원)” 버튼 클릭 · 정가 19,900원 → <b>70% 할인</b></div></div>
+    <div class="stat"><div class="k">이 브라우저 · 맛보기</div><div class="v" id="localPreview">0</div><div class="s">localStorage 기록</div></div>
+    <div class="stat"><div class="k">이 브라우저 · 구매 클릭</div><div class="v" id="localBuy">0</div><div class="s">localStorage 기록</div></div>
+  </div>
+
+  <div class="card" style="margin-top:14px;">
+    <h2 style="font-size:18px;">전환율 (전체)</h2>
+    <p class="sub" id="convLine">카운터를 불러오는 중…</p>
+    <div style="font-size:12.5px;color:var(--muted);">Go 기준: 무료 맛보기 신청 100명 이상 + 구매 클릭 10건 이상 + 클릭률 10% 이상 · No-Go: 신청 30명 미만 또는 구매 클릭 3건 미만</p>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:18px;">이 브라우저 최근 이벤트</h2>
+    <p class="sub">최근 200건까지 이 기기에만 저장됩니다.</p>
+    <div id="events"></div>
+  </div>
+
+  <div class="result-actions no-print">
+    <button type="button" class="btn btn-primary" id="refreshBtn">↻ 전체 카운터 새로고침</button>
+    <button type="button" class="btn btn-ghost" id="exportBtn">로컬 기록 JSON 복사</button>
+    <button type="button" class="btn btn-ghost" id="clearBtn">이 브라우저 기록 지우기</button>
+  </div>
+  <pre id="dump" style="display:none;background:#fffdf8;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:12px;white-space:pre-wrap;"></pre>
+
+  <footer class="site-foot"><p>운명팔자 사주 · 익명 통계 전용 페이지</p><p class="biz-info">상호: 홈앤라이트 | 대표: 김상민 | 사업자등록번호: 121-35-31011 | 통신판매업신고: 2025-대구중구-0099 | 문의: <a href="mailto:sangmin05170@gmail.com">sangmin05170@gmail.com</a></p></footer>
+</div>
+
+<script src="js/config.js"></script>
+<script>
+(function(){
+  const CFG = window.SAJU_CONFIG || {};
+  const KEY = 'saju_mvp_stats_v1';
+  function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || {preview_opens:0,buy_clicks:0,events:[]}; } catch(e){ return {preview_opens:0,buy_clicks:0,events:[]}; } }
+  function remote(key){
+    return fetch(CFG.counterBase + '/get/' + CFG.ns + '/' + key, {cache:'no-store'})
+      .then(function(r){ return r.ok ? r.json() : {value:0}; })
+      .then(function(j){ return (j && typeof j.value === 'number') ? j.value : 0; })
+      .catch(function(){ return null; });
+  }
+  function renderLocal(){
+    const s = load();
+    document.getElementById('localPreview').textContent = s.preview_opens || 0;
+    document.getElementById('localBuy').textContent = s.buy_clicks || 0;
+    const ev = (s.events || []).slice().reverse().slice(0, 30).map(function(e){
+      const label = e.type === 'buy_click' ? '구매 의사 클릭' : (e.type === 'order_submit' ? '신청서 제출' : '맛보기 열람');
+      return '<div class="evt"><span class="pill ' + ((e.type === 'buy_click' || e.type === 'order_submit') ? 'buy' : '') + '">' + label + '</span><span style="flex:1;color:#6f6a5e;">' + (e.category ? e.category : (e.lunar ? '음력' : '')) + '</span><span style="color:#8a857a;">' + (e.t || '').replace('T',' ').slice(0,16) + '</span></div>';
+    }).join('');
+    document.getElementById('events').innerHTML = ev || '<div style="font-size:13px;color:#8a857a;">아직 이 브라우저에 기록된 이벤트가 없습니다.</div>';
+  }
+  function loadRemote(){
+    document.getElementById('remotePreview').textContent = '…';
+    document.getElementById('remoteBuy').textContent = '…';
+    Promise.all([remote(CFG.keys.preview), remote(CFG.keys.buyClick)]).then(function(res){
+      const p = res[0], b = res[1];
+      document.getElementById('remotePreview').textContent = p === null ? '오류' : p;
+      document.getElementById('remoteBuy').textContent = b === null ? '오류' : b;
+      if (p !== null && b !== null) {
+        const base = CFG.baseline || {preview:0, buy_click:0};
+        const np = Math.max(0, p - (base.preview || 0)), nb = Math.max(0, b - (base.buy_click || 0));
+        const rate = np > 0 ? (nb / np * 100).toFixed(1) : '0.0';
+        document.getElementById('convLine').textContent = '검증 순증: 맛보기 ' + np + '명 · 구매 의사 클릭 ' + nb + '건 · 클릭률 ' + rate + '% (전체 누적 ' + p + ' / ' + b + ', 구축·테스트 기준값 맛보기 ' + (base.preview||0) + ' · 클릭 ' + (base.buy_click||0) + ' 제외)';
+      } else {
+        document.getElementById('convLine').textContent = '카운터 서버에 연결하지 못했습니다 (오프라인일 수 있음).';
+      }
+    });
+  }
+  document.getElementById('refreshBtn').addEventListener('click', loadRemote);
+  document.getElementById('exportBtn').addEventListener('click', function(){
+    const pre = document.getElementById('dump'); pre.style.display = 'block';
+    pre.textContent = JSON.stringify(load(), null, 2);
+    if (navigator.clipboard) navigator.clipboard.writeText(pre.textContent).catch(function(){});
+  });
+  document.getElementById('clearBtn').addEventListener('click', function(){
+    if (confirm('이 브라우저에 저장된 익명 통계를 지울까요?')) { localStorage.removeItem(KEY); renderLocal(); }
+  });
+  renderLocal(); loadRemote();
+})();
+</script>
+</body>
+</html>
