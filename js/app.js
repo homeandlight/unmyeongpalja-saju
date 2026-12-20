@@ -586,7 +586,10 @@
     const doneLead = $('orderDoneLead');
     const autoBox = $('orderAutoStatus');
     if (doneBadge) doneBadge.textContent = '주문 접수 중…';
-    if (doneLead) doneLead.textContent = '주문을 접수하고 있어요… 잠시만 기다려 주세요.';
+    if (doneLead) {
+      doneLead.textContent = '주문을 접수하고 있어요… 잠시만 기다려 주세요.';
+      doneLead.classList.remove('done-auto');
+    }
     if (autoBox) { autoBox.textContent = ''; autoBox.hidden = true; autoBox.classList.remove('fail'); }
     $('orderDoneNote').textContent = '입금 확인 후 100쪽 리포트(PDF)를 위 이메일로 보내 드립니다. 접수번호를 문의하실 때 알려 주세요.';
     $('orderStep1').hidden = true;
