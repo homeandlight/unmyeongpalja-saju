@@ -34,4 +34,4 @@
 
 ## 저장소
 
-독립 저장소 `homeandlight/unmyeongpalja-saju`의 루트가 이 사이트이며, GitHub Pages(`main` / root)로 배포합니다. 원래 있던 `salimcheck` 저장소의 `saju-mvp/`에서는 분리했습니다.
+독립 저장소 `homeandlight/unmyeongpalja-saju`의 루트가 이 사이트이며, GitHub Pages(`gh-pages` 브랜치 / root)로 배포합니다. (`main` 브랜치와 같은 내용을 유지합니다.) 원래 있던 `salimcheck` 저장소의 `saju-mvp/`에서는 분리했습니다.
