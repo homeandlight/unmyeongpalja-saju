@@ -300,6 +300,7 @@
   // 가격·계좌·수신 이메일은 config.js 에서 읽는다(없으면 아래 기본값).
   const orderCfg = CFG.bankTransfer || {};
   const priceCfg = CFG.price || {};
+  const orderFormCfg = CFG.orderForm || {};
   const ORDER = {
     bankName: orderCfg.bankName || '카카오뱅크',
     accountNumber: orderCfg.accountNumber || '3333-33-2349286',
@@ -435,6 +436,7 @@
     const r = current.report || {};
     const res = current.result || null;
     const eight = ((r.pillars || []).filter(function (p) { return !p.empty; }).map(function (p) { return p.ganzhi; }).join(' ') || '-');
+    // 접수 요약은 핵심 정보만 — 고민(분야·한 줄 고민)은 넣지 않는다.
     const lines = [
       '[운명팔자 사주 100쪽 리포트 신청서]',
       '접수번호: ' + order.no,
@@ -445,9 +447,7 @@
       '현금영수증 휴대폰: ' + (order.phone || '없음'),
       '리포트 받을 이메일: ' + order.email,
       '생년월일시: ' + birthSummary(res),
-      '사주 8글자: ' + eight,
-      '고민 분야: ' + ((r.category && r.category.title) || '-'),
-      '한 줄 고민: ' + (r.concern || '없음')
+      '사주 8글자: ' + eight
     ];
     return lines.join('\n');
   }
@@ -456,15 +456,99 @@
     return 'mailto:' + ORDER.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(summary);
   }
 
-  // config.js 에 orderWebhookUrl 이 비어 있으면 아무 것도 전송하지 않는다.
-  function sendOrderToWebhook(payload) {
-    const url = CFG.orderWebhookUrl;
-    if (!url) return Promise.resolve({ configured: false, ok: false });
+  // ---------- 구글 폼 자동 접수 ----------
+  // 접수 항목: 접수번호·입금자명·이메일·생년월일·양음력·출생시간·성별·출생지역
+  // ('고민'은 시트/접수 요약에서 빼기로 해서 보내지 않는다.)
+  function orderFormFields(order) {
+    const res = current.result || {};
+    const inp = res.input || {};
+    const birthDate = (inp.year && inp.month && inp.day)
+      ? String(inp.year) + '-' + pad2(inp.month) + '-' + pad2(inp.day)
+      : (res.solar_date || '');
+    const calendarText = inp.calendar === 'lunar' ? (inp.leap_month ? '음력 윤달' : '음력') : '양력';
+    const birthTimeText = inp.time_known ? (pad2(inp.hour) + ':' + pad2(inp.minute)) : '시간 모름';
+    const genderText = inp.gender === 'male' ? '남성' : '여성';
+    const regionText = inp.region ? String(inp.region) : '선택 안 함';
+    return {
+      orderNo: order.no,
+      depositor: order.depositor,
+      email: order.email,
+      birthDate: birthDate,
+      calendar: calendarText,
+      birthTime: birthTimeText,
+      gender: genderText,
+      region: regionText
+    };
+  }
+
+  function buildOrderFormBody(order) {
+    const entries = orderFormCfg.entries || {};
+    if (!orderFormCfg.actionUrl) return null;
+    const vals = orderFormFields(order);
+    const params = new URLSearchParams();
+    Object.keys(entries).forEach(function (k) {
+      if (k === 'concern') return;  // 안전장치: 고민은 절대 보내지 않는다
+      if (vals[k] != null && vals[k] !== '') params.append(entries[k], vals[k]);
+    });
+    params.append('fvv', '1');
+    params.append('pageHistory', '0');
+    return params;
+  }
+
+  // fetch(mode:'no-cors')가 막힌 환경을 위한 보조 수단: 숨김 iframe으로 같은 폼을 한 번 전송
+  function submitOrderFormByIframe(params) {
     try {
-      return fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
-        .then(function (res) { return { configured: true, ok: res.ok, status: res.status }; })
-        .catch(function () { return { configured: true, ok: false, status: 0 }; });
-    } catch (e) { return Promise.resolve({ configured: true, ok: false, status: 0 }); }
+      const action = orderFormCfg.actionUrl;
+      if (!action) return false;
+      let fr = $('orderFormFrame');
+      if (!fr) {
+        fr = document.createElement('iframe');
+        fr.name = 'orderFormFrame';
+        fr.id = 'orderFormFrame';
+        fr.style.display = 'none';
+        fr.setAttribute('aria-hidden', 'true');
+        fr.setAttribute('tabindex', '-1');
+        document.body.appendChild(fr);
+      }
+      const f = document.createElement('form');
+      f.method = 'POST';
+      f.action = action;
+      f.target = 'orderFormFrame';
+      f.style.display = 'none';
+      params.forEach(function (v, k) {
+        const i = document.createElement('input');
+        i.type = 'hidden'; i.name = k; i.value = v;
+        f.appendChild(i);
+      });
+      document.body.appendChild(f);
+      f.submit();
+      document.body.removeChild(f);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  // 구글 폼 formResponse로 주문을 전송한다. no-cors라 응답 내용은 읽을 수 없지만,
+  // 요청이 정상 전송(Promise resolve)되면 접수 성공으로 본다.
+  function sendOrderToGoogleForm(order) {
+    if (!orderFormCfg.actionUrl) return Promise.resolve({ configured: false, ok: false, via: '' });
+    const params = buildOrderFormBody(order);
+    if (!params) return Promise.resolve({ configured: false, ok: false, via: '' });
+    try {
+      return fetch(orderFormCfg.actionUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        cache: 'no-store',
+        body: params
+      }).then(function () {
+        return { configured: true, ok: true, via: 'fetch' };
+      }).catch(function () {
+        const ok = submitOrderFormByIframe(params);
+        return { configured: true, ok: ok, via: 'iframe' };
+      });
+    } catch (e) {
+      const ok = submitOrderFormByIframe(params);
+      return Promise.resolve({ configured: true, ok: ok, via: 'iframe' });
+    }
   }
 
   $('orderForm').addEventListener('submit', function (ev) {
@@ -496,8 +580,15 @@
     $('orderNo').textContent = order.no;
     $('orderSummary').textContent = summary;
     $('mailOrderBtn').setAttribute('href', buildMailtoHref(order.no, summary));
-    $('orderDoneNote').textContent = '입금 확인 후 100쪽 리포트(PDF)를 위 이메일로 보내 드립니다. 접수번호를 문의하실 때 알려 주세요.';
     $('orderCopyFb').textContent = ''; $('orderCopyFb').classList.remove('show');
+    // 2단계 첫 화면: 접수 중 상태 → 곧바로 구글 폼으로 전송
+    const doneBadge = $('orderDoneBadge');
+    const doneLead = $('orderDoneLead');
+    const autoBox = $('orderAutoStatus');
+    if (doneBadge) doneBadge.textContent = '주문 접수 중…';
+    if (doneLead) doneLead.textContent = '주문을 접수하고 있어요… 잠시만 기다려 주세요.';
+    if (autoBox) { autoBox.textContent = ''; autoBox.hidden = true; autoBox.classList.remove('fail'); }
+    $('orderDoneNote').textContent = '입금 확인 후 100쪽 리포트(PDF)를 위 이메일로 보내 드립니다. 접수번호를 문의하실 때 알려 주세요.';
     $('orderStep1').hidden = true;
     $('orderStep2').hidden = false;
     const modalBody = buyModal.querySelector('.modal');
@@ -506,22 +597,31 @@
     // 로컬 익명 기록(분야만). 원격 익명 카운터에는 buy_click 1회만(모달 열림 시) 기록되며, 어떤 개인정보도 보내지 않는다.
     trackLocal('order_submit', { category: (current.report.category && current.report.category_key) || '' });
 
-    const r = current.report || {};
-    const eight = ((r.pillars || []).filter(function (p) { return !p.empty; }).map(function (p) { return p.ganzhi; }).join(' ') || '');
-    const payload = {
-      type: 'saju_order', no: order.no, ts: order.tsText,
-      email: order.email, depositor: order.depositor, phone: order.phone || '',
-      amount: ORDER.priceSale, amount_regular: ORDER.priceRegular, discount: ORDER.discountLabel, sale_name: ORDER.saleName,
-      bank: ORDER.bankName, account: ORDER.accountNumber, holder: ORDER.accountHolder,
-      birth_line: birthSummary(current.result), saju8: eight,
-      category: (r.category && r.category.title) || '', concern: r.concern || '',
-      summary: summary
-    };
-    sendOrderToWebhook(payload).then(function (res) {
-      if (res.configured && res.ok) {
-        $('orderDoneNote').textContent = '주문서가 자동으로 접수되었습니다. 입금 확인 후 100쪽 리포트(PDF)를 위 이메일로 보내 드립니다. 접수번호: ' + order.no;
-      } else if (res.configured && !res.ok) {
-        $('orderDoneNote').textContent = '자동 접수에 실패했습니다. [주문서 내용 복사]로 내용을 복사해 ' + ORDER.email + ' 으로 보내 주세요.';
+    sendOrderToGoogleForm(order).then(function (res) {
+      if (res.ok) {
+        if (doneBadge) doneBadge.textContent = '주문 접수 완료';
+        if (doneLead) {
+          doneLead.textContent = '주문 접수가 완료되었어요! (접수번호: ' + order.no + ')';
+          doneLead.classList.add('done-auto');
+        }
+        if (autoBox) {
+          autoBox.hidden = false;
+          autoBox.classList.remove('fail');
+          autoBox.textContent = '✓ 주문 내용이 운영자 접수함에 자동으로 저장되었습니다. 입금이 확인되면 100쪽 리포트(PDF)를 위 이메일로 보내 드립니다.';
+        }
+        $('orderDoneNote').textContent = '아래 [주문서 내용 복사]·[이메일로 바로 보내기]는 자동 접수와 별개로 주문 내역을 보관·전달하고 싶을 때 쓰는 보조 수단입니다. 접수번호를 문의하실 때 알려 주세요.';
+      } else if (res.configured) {
+        if (doneBadge) doneBadge.textContent = '자동 접수 확인 필요';
+        if (doneLead) doneLead.textContent = '자동 접수가 지금은 되지 않았어요. 아래 [이메일로 바로 보내기]로 주문서를 보내 주시면 접수됩니다.';
+        if (autoBox) {
+          autoBox.hidden = false;
+          autoBox.classList.add('fail');
+          autoBox.textContent = '자동 접수에 실패했습니다. [주문서 내용 복사] 또는 [이메일로 바로 보내기]로 보내 주세요.';
+        }
+        $('orderDoneNote').textContent = '주문서 내용을 복사해 ' + ORDER.email + ' 으로 보내 주시면 접수됩니다. 접수번호: ' + order.no;
+      } else {
+        if (doneBadge) doneBadge.textContent = '신청 접수 완료';
+        if (doneLead) doneLead.textContent = '아래 주문서를 [이메일로 바로 보내기]로 보내 주시면 접수가 끝납니다. 메일 앱이 열리면 그대로 전송해 주세요.';
       }
     });
   });
@@ -539,5 +639,5 @@
   });
 
   // 디버그/통계용으로 노출
-  window.SajuApp = { loadStats: loadStats, trackLocal: trackLocal, openOrderModal: openOrderModal, closeOrderModal: closeOrderModal, ORDER: ORDER };
+  window.SajuApp = { loadStats: loadStats, trackLocal: trackLocal, openOrderModal: openOrderModal, closeOrderModal: closeOrderModal, ORDER: ORDER, orderFormFields: orderFormFields, buildOrderFormBody: buildOrderFormBody };
 })();

@@ -373,6 +373,10 @@ body.modal-open { overflow: hidden; }
 .order-no { font-size: 13px; color: var(--muted); }
 .order-no b { font-family: var(--serif); font-size: 16px; color: var(--ink); letter-spacing: 0.02em; }
 .om-lead { font-size: 13.5px; line-height: 1.6; margin: 0 0 8px; }
+.om-lead.done-auto { font-size: 15.5px; font-weight: 800; color: #1f5a33; line-height: 1.5; }
+.auto-done { margin: 0 0 10px; padding: 9px 11px; border-radius: 10px; background: #eaf5ec; border: 1.5px solid #9fcca9; color: #235a33; font-size: 12.5px; font-weight: 700; line-height: 1.5; }
+.auto-done[hidden] { display: none !important; }
+.auto-done.fail { background: #fdf0e8; border-color: #e0b090; color: #8a3d1d; }
 .order-summary { margin: 0 0 10px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; font-family: var(--sans); font-size: 12.5px; line-height: 1.6; color: var(--ink-2); white-space: pre-wrap; word-break: break-word; }
 .om-actions { display: grid; grid-template-columns: 1fr; gap: 8px; }
 .om-actions .btn { margin-top: 0; text-decoration: none; }
